@@ -236,6 +236,30 @@ export function useMetronome() {
     )
   }, [])
 
+  const applyPreset = useCallback(
+    (preset: {
+      bpm: number
+      beats: number
+      unit: BeatUnit
+      accents: BeatAccent[]
+      subdivision: Subdivision
+      sound: SoundPreset
+    }) => {
+      const safeBeats = clampBeats(preset.beats)
+      const safeUnit = isValidBeatUnit(preset.unit) ? preset.unit : 4
+      setBpmState(clampBpm(preset.bpm))
+      setSignatureState({ beats: safeBeats, unit: safeUnit })
+      setAccents(
+        preset.accents.length === safeBeats
+          ? [...preset.accents]
+          : createDefaultAccents(safeBeats),
+      )
+      setSubdivision(preset.subdivision)
+      setSound(preset.sound)
+    },
+    [],
+  )
+
   const togglePlay = useCallback(() => {
     const engine = getEngine()
     engine.updateConfig({ bpm, accents, subdivision, sound, volume })
@@ -342,5 +366,6 @@ export function useMetronome() {
     tapTempo,
     tapCount,
     getPendulumSnapshot,
+    applyPreset,
   }
 }

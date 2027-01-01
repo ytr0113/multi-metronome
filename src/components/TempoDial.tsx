@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { BookmarkPlus } from 'lucide-react'
 import { MAX_BPM, MIN_BPM, getTempoMarking } from '../audio/tempo'
 
 interface TempoDialProps {
   bpm: number
   isPlaying: boolean
   isDownbeatFlash: boolean
+  activePresetTitle?: string | null
   onChangeBpm: (bpm: number) => void
   onNudgeBpm: (delta: number) => void
+  onSaveClick: () => void
 }
 
 function useHoldRepeat(callback: () => void) {
@@ -82,21 +85,37 @@ export function TempoDial({
   bpm,
   isPlaying,
   isDownbeatFlash,
+  activePresetTitle,
   onChangeBpm,
   onNudgeBpm,
+  onSaveClick,
 }: TempoDialProps) {
   const marking = getTempoMarking(bpm)
   const progressPercent = ((bpm - MIN_BPM) / (MAX_BPM - MIN_BPM)) * 100
 
   return (
     <section className="tempo-section" aria-label="テンポ調整">
+      <button
+        id="open-save-preset"
+        type="button"
+        className="tempo-save-btn"
+        onClick={onSaveClick}
+        aria-label="現在のテンポを保存"
+        title="現在のテンポをタイトル付きで保存"
+      >
+        <BookmarkPlus size={14} />
+        <span>保存</span>
+      </button>
+
       <div className="tempo-readout">
         <div className="tempo-meta">
           <span
             className={`status-dot ${isPlaying ? 'is-running' : ''} ${isDownbeatFlash ? 'is-flash' : ''}`}
             aria-hidden="true"
           />
-          <span className="tempo-marking">{marking}</span>
+          <span className="tempo-marking">
+            {activePresetTitle ? activePresetTitle : marking}
+          </span>
         </div>
 
         <div className="bpm-display" aria-live="polite">
