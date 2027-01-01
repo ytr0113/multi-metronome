@@ -2,20 +2,25 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { type BeatTickEvent, MetronomeEngine } from '../audio/metronomeEngine'
 import {
   type BeatAccent,
+  type BeatUnit,
   DEFAULT_BPM,
+  DEFAULT_TIME_SIGNATURE,
   type SoundPreset,
   type Subdivision,
-  TIME_SIGNATURES,
   type TimeSignature,
   calculateTapTempo,
+  clampBeats,
   clampBpm,
   createDefaultAccents,
   cycleBeatAccent,
+  isValidBeatUnit,
+  resizeAccents,
 } from '../audio/tempo'
 
 interface PersistedSettings {
   bpm: number
-  signatureLabel: string
+  beats: number
+  unit: BeatUnit
   subdivision: Subdivision
   sound: SoundPreset
   volume: number
@@ -26,7 +31,8 @@ const STORAGE_KEY = 'multi-metronome:v1'
 function loadSettings(): PersistedSettings {
   const fallback: PersistedSettings = {
     bpm: DEFAULT_BPM,
-    signatureLabel: '4/4',
+    beats: DEFAULT_TIME_SIGNATURE.beats,
+    unit: DEFAULT_TIME_SIGNATURE.unit,
     subdivision: 1,
     sound: 'click',
     volume: 0.85,
@@ -35,10 +41,25 @@ function loadSettings(): PersistedSettings {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return fallback
-    const parsed = JSON.parse(raw) as Partial<PersistedSettings>
-    const validSig = TIME_SIGNATURES.some((s) => s.label === parsed.signatureLabel)
-      ? (parsed.signatureLabel as string)
-      : fallback.signatureLabel
+    const parsed = JSON.parse(raw) as Partial<PersistedSettings> & {
+      signatureLabel?: string
+    }
+
+    let beats = fallback.beats
+    let unit: BeatUnit = fallback.unit
+
+    if (typeof parsed.beats === 'number') {
+      beats = clampBeats(parsed.beats)
+    } else if (typeof parsed.signatureLabel === 'string') {
+      const [numRaw, denRaw] = parsed.signatureLabel.split('/').map(Number)
+      if (Number.isFinite(numRaw)) beats = clampBeats(numRaw)
+      if (isValidBeatUnit(denRaw)) unit = denRaw
+    }
+
+    if (isValidBeatUnit(parsed.unit)) {
+      unit = parsed.unit
+    }
+
     const validSub: Subdivision =
       parsed.subdivision === 1 ||
       parsed.subdivision === 2 ||
@@ -56,7 +77,8 @@ function loadSettings(): PersistedSettings {
         : fallback.volume
     return {
       bpm: clampBpm(parsed.bpm ?? fallback.bpm),
-      signatureLabel: validSig,
+      beats,
+      unit,
       subdivision: validSub,
       sound: validSound,
       volume: validVolume,
@@ -68,14 +90,14 @@ function loadSettings(): PersistedSettings {
 
 export function useMetronome() {
   const [initial] = useState<PersistedSettings>(loadSettings)
-  const initialSignature =
-    TIME_SIGNATURES.find((s) => s.label === initial.signatureLabel) ??
-    TIME_SIGNATURES[2]
 
   const [bpm, setBpmState] = useState<number>(initial.bpm)
-  const [signature, setSignatureState] = useState<TimeSignature>(initialSignature)
+  const [signature, setSignatureState] = useState<TimeSignature>({
+    beats: initial.beats,
+    unit: initial.unit,
+  })
   const [accents, setAccents] = useState<BeatAccent[]>(() =>
-    createDefaultAccents(initialSignature.beats),
+    createDefaultAccents(initial.beats),
   )
   const [subdivision, setSubdivision] = useState<Subdivision>(initial.subdivision)
   const [sound, setSound] = useState<SoundPreset>(initial.sound)
@@ -123,7 +145,8 @@ export function useMetronome() {
     try {
       const payload: PersistedSettings = {
         bpm,
-        signatureLabel: signature.label,
+        beats: signature.beats,
+        unit: signature.unit,
         subdivision,
         sound,
         volume,
@@ -132,7 +155,7 @@ export function useMetronome() {
     } catch {
       // Ignore storage quota / private mode failures
     }
-  }, [bpm, signature.label, subdivision, sound, volume])
+  }, [bpm, signature.beats, signature.unit, subdivision, sound, volume])
 
   // Keep mobile screen awake while metronome is actively running
   useEffect(() => {
@@ -196,9 +219,15 @@ export function useMetronome() {
     setBpmState((prev) => clampBpm(prev + delta))
   }, [])
 
-  const setSignature = useCallback((next: TimeSignature) => {
-    setSignatureState(next)
-    setAccents(createDefaultAccents(next.beats))
+  const setBeats = useCallback((nextBeats: number) => {
+    const safeBeats = clampBeats(nextBeats)
+    setSignatureState((prev) => ({ ...prev, beats: safeBeats }))
+    setAccents((prev) => resizeAccents(prev, safeBeats))
+  }, [])
+
+  const setUnit = useCallback((nextUnit: BeatUnit) => {
+    if (!isValidBeatUnit(nextUnit)) return
+    setSignatureState((prev) => ({ ...prev, unit: nextUnit }))
   }, [])
 
   const toggleBeatAccent = useCallback((index: number) => {
@@ -297,7 +326,8 @@ export function useMetronome() {
     setBpm,
     nudgeBpm,
     signature,
-    setSignature,
+    setBeats,
+    setUnit,
     accents,
     toggleBeatAccent,
     subdivision,

@@ -13,7 +13,8 @@ export function App() {
     setBpm,
     nudgeBpm,
     signature,
-    setSignature,
+    setBeats,
+    setUnit,
     accents,
     toggleBeatAccent,
     subdivision,
@@ -117,7 +118,8 @@ export function App() {
         <RhythmBar
           signature={signature}
           subdivision={subdivision}
-          onSelectSignature={setSignature}
+          onChangeBeats={setBeats}
+          onChangeUnit={setUnit}
           onSelectSubdivision={setSubdivision}
         />
       </main>

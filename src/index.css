@@ -59,20 +59,26 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
 }
 
-button {
+button,
+select {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  user-select: none;
   cursor: pointer;
 }
 
+button {
+  user-select: none;
+}
+
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--accent-amber);
   outline-offset: 2px;
 }

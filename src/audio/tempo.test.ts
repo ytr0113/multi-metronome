@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import {
+  MAX_BEATS,
   MAX_BPM,
+  MIN_BEATS,
   MIN_BPM,
   calculateTapTempo,
+  clampBeats,
   clampBpm,
   computePendulumPosition,
   createDefaultAccents,
   cycleBeatAccent,
   getStepDurationSeconds,
   getTempoMarking,
+  isValidBeatUnit,
+  resizeAccents,
 } from './tempo'
 
 describe('tempo utilities', () => {
@@ -19,6 +24,17 @@ describe('tempo utilities', () => {
     expect(clampBpm(Number.NaN)).toBe(120)
   })
 
+  it('clamps beats and validates denominators', () => {
+    expect(clampBeats(0)).toBe(MIN_BEATS)
+    expect(clampBeats(32)).toBe(MAX_BEATS)
+    expect(clampBeats(7)).toBe(7)
+    expect(isValidBeatUnit(2)).toBe(true)
+    expect(isValidBeatUnit(4)).toBe(true)
+    expect(isValidBeatUnit(8)).toBe(true)
+    expect(isValidBeatUnit(16)).toBe(true)
+    expect(isValidBeatUnit(3)).toBe(false)
+  })
+
   it('returns standard Italian tempo markings', () => {
     expect(getTempoMarking(44)).toBe('Largo')
     expect(getTempoMarking(72)).toBe('Andante')
@@ -27,9 +43,20 @@ describe('tempo utilities', () => {
     expect(getTempoMarking(210)).toBe('Prestissimo')
   })
 
-  it('creates default beat accents with beat 1 accented', () => {
+  it('creates and resizes beat accents while preserving customizations', () => {
     expect(createDefaultAccents(4)).toEqual(['accent', 'normal', 'normal', 'normal'])
-    expect(createDefaultAccents(3)).toEqual(['accent', 'normal', 'normal'])
+    expect(createDefaultAccents(16)).toHaveLength(16)
+    expect(resizeAccents(['accent', 'muted', 'normal'], 5)).toEqual([
+      'accent',
+      'muted',
+      'normal',
+      'normal',
+      'normal',
+    ])
+    expect(resizeAccents(['accent', 'muted', 'normal'], 2)).toEqual([
+      'accent',
+      'muted',
+    ])
   })
 
   it('cycles beat accent states cleanly', () => {

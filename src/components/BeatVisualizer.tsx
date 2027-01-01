@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { BeatTickEvent } from '../audio/metronomeEngine'
 import type { BeatAccent } from '../audio/tempo'
 
@@ -20,9 +21,17 @@ export function BeatVisualizer({
   isPlaying,
   onToggleAccent,
 }: BeatVisualizerProps) {
+  const isCompact = accents.length > 6
+  const columns = isCompact ? Math.ceil(accents.length / 2) : accents.length
+
   return (
     <section className="beat-section" aria-label="拍インジケーター">
-      <div className="beat-grid" role="group" aria-label="各拍のアクセント設定">
+      <div
+        className={`beat-grid ${isCompact ? 'is-compact' : ''}`}
+        style={{ '--beat-cols': columns } as CSSProperties}
+        role="group"
+        aria-label="各拍のアクセント設定"
+      >
         {accents.map((accent, index) => {
           const isCurrent = isPlaying && activeTick?.beatIndex === index
           const isMainPulse = isCurrent && activeTick?.isMainBeat

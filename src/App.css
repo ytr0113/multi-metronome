@@ -158,13 +158,17 @@
 
 .beat-grid {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(var(--beat-cols, 4), minmax(0, 1fr));
   gap: 8px;
   padding: 10px;
   border-radius: var(--radius-lg);
   background: var(--bg-recessed);
   border: 1px solid var(--border-subtle);
+}
+
+.beat-grid.is-compact {
+  gap: 6px;
+  padding: 8px;
 }
 
 .beat-pad {
@@ -184,6 +188,26 @@
     transform 80ms cubic-bezier(0.2, 0.8, 0.2, 1),
     background-color 90ms ease,
     border-color 90ms ease;
+}
+
+.beat-grid.is-compact .beat-pad {
+  min-height: 50px;
+  padding: 6px 2px 5px;
+  gap: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.beat-grid.is-compact .beat-bars {
+  width: 14px;
+  gap: 2px;
+}
+
+.beat-grid.is-compact .beat-bar {
+  height: 3px;
+}
+
+.beat-grid.is-compact .beat-number {
+  font-size: 0.66rem;
 }
 
 .beat-pad:hover {
@@ -616,10 +640,74 @@
   color: var(--text-secondary);
 }
 
+.signature-picker {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-subtle);
+}
+
+.select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sig-select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 38px;
+  padding: 0 30px 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-key);
+  color: var(--accent-amber);
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 700;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-key);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.sig-select:hover {
+  background: var(--bg-key-hover);
+  border-color: var(--border-strong);
+}
+
+.sig-select option {
+  background: var(--bg-chassis);
+  color: var(--text-primary);
+}
+
+.select-chevron {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  color: var(--text-secondary);
+}
+
+.sig-slash {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 0 2px;
+  user-select: none;
+}
+
 .pill-row {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
   padding: 4px;
   border-radius: var(--radius-md);
