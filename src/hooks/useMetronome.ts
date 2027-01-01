@@ -280,6 +280,18 @@ export function useMetronome() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [nudgeBpm, tapTempo, togglePlay])
 
+  const getPendulumSnapshot = useCallback(() => {
+    if (!engineRef.current) {
+      return {
+        position: 0,
+        centerImpact: 0,
+        accent: 'normal' as const,
+        isRunning: false,
+      }
+    }
+    return engineRef.current.getPendulumSnapshot()
+  }, [])
+
   return {
     bpm,
     setBpm,
@@ -299,5 +311,6 @@ export function useMetronome() {
     activeTick,
     tapTempo,
     tapCount,
+    getPendulumSnapshot,
   }
 }

@@ -144,7 +144,7 @@
 .app-main {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   flex: 1;
   justify-content: center;
 }
@@ -285,6 +285,134 @@
   text-align: center;
   font-size: 0.72rem;
   color: var(--text-muted);
+}
+
+/* Pendulum Track */
+.pendulum-section {
+  width: 100%;
+}
+
+.pendulum-track {
+  position: relative;
+  height: 46px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) inset;
+  overflow: hidden;
+}
+
+.pendulum-rail {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+}
+
+.pendulum-ticks {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.pendulum-tick {
+  width: 1px;
+  height: 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.pendulum-tick--end {
+  height: 14px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.pendulum-tick--center {
+  width: 2px;
+  height: 28px;
+  background: rgba(245, 158, 11, 0.45);
+}
+
+.pendulum-center-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(245, 158, 11, 0.55);
+  opacity: 0.32;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.pendulum-center-ring[data-accent='accent'] {
+  border-color: rgba(255, 107, 43, 0.85);
+}
+
+.pendulum-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffdf8 0%, #f4f2ec 65%, #cfc9be 100%);
+  border: 2px solid rgba(245, 158, 11, 0.55);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.pendulum-section.is-running .pendulum-orb {
+  transition:
+    border-color 80ms ease,
+    box-shadow 80ms ease;
+}
+
+.pendulum-orb[data-state='moving'] {
+  border-color: rgba(245, 158, 11, 0.8);
+  box-shadow:
+    0 0 12px rgba(245, 158, 11, 0.35),
+    0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.pendulum-orb[data-state='hit'] {
+  background: radial-gradient(circle at 35% 30%, #fff8e6 0%, var(--accent-amber) 75%);
+  border-color: #fde68a;
+  box-shadow:
+    0 0 18px rgba(245, 158, 11, 0.9),
+    0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+.pendulum-orb[data-state='accent-hit'] {
+  background: radial-gradient(circle at 35% 30%, #fff2eb 0%, var(--accent-vermilion) 75%);
+  border-color: #fed7aa;
+  box-shadow:
+    0 0 22px rgba(255, 107, 43, 0.95),
+    0 0 8px rgba(255, 255, 255, 0.65);
 }
 
 /* Tempo Section */

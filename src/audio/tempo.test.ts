@@ -4,6 +4,7 @@ import {
   MIN_BPM,
   calculateTapTempo,
   clampBpm,
+  computePendulumPosition,
   createDefaultAccents,
   cycleBeatAccent,
   getStepDurationSeconds,
@@ -59,5 +60,17 @@ describe('tempo utilities', () => {
     const t4 = calculateTapTempo(t3.timestamps, 5000)
     expect(t4.bpm).toBeNull()
     expect(t4.timestamps).toEqual([5000])
+  })
+
+  it('positions pendulum at exact center on beats and alternates right/left', () => {
+    // Even beat: center -> right (+1) -> center
+    expect(computePendulumPosition(0, 0)).toBeCloseTo(0, 6)
+    expect(computePendulumPosition(0.5, 0)).toBeCloseTo(1, 6)
+    expect(computePendulumPosition(1, 0)).toBeCloseTo(0, 6)
+
+    // Odd beat: center -> left (-1) -> center
+    expect(computePendulumPosition(0, 1)).toBeCloseTo(0, 6)
+    expect(computePendulumPosition(0.5, 1)).toBeCloseTo(-1, 6)
+    expect(computePendulumPosition(1, 1)).toBeCloseTo(0, 6)
   })
 })

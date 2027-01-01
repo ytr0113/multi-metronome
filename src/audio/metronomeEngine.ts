@@ -3,6 +3,7 @@ import {
   type SoundPreset,
   type Subdivision,
   clampBpm,
+  computePendulumPosition,
   getStepDurationSeconds,
 } from './tempo'
 
@@ -22,8 +23,22 @@ export interface BeatTickEvent {
   stepSequence: number
 }
 
+export interface PendulumSnapshot {
+  position: number
+  centerImpact: number
+  accent: BeatAccent
+  isRunning: boolean
+}
+
 interface ScheduledVisualTick extends BeatTickEvent {
   time: number
+}
+
+interface ScheduledMainBeat {
+  beatNumber: number
+  time: number
+  duration: number
+  accent: BeatAccent
 }
 
 const LOOKAHEAD_INTERVAL_MS = 25
@@ -47,7 +62,9 @@ export class MetronomeEngine {
   private currentBeat = 0
   private currentSubdivision = 0
   private stepSequence = 0
+  private mainBeatCounter = 0
   private visualQueue: ScheduledVisualTick[] = []
+  private mainBeatTimeline: ScheduledMainBeat[] = []
 
   constructor(config: MetronomeConfig, onTick: (event: BeatTickEvent) => void) {
     this.config = { ...config, accents: [...config.accents] }
@@ -107,7 +124,9 @@ export class MetronomeEngine {
     this.currentBeat = 0
     this.currentSubdivision = 0
     this.stepSequence = 0
+    this.mainBeatCounter = 0
     this.visualQueue = []
+    this.mainBeatTimeline = []
     this.nextNoteTime = ctx.currentTime + 0.04
 
     this.scheduler()
@@ -129,6 +148,7 @@ export class MetronomeEngine {
       this.rafId = null
     }
     this.visualQueue = []
+    this.mainBeatTimeline = []
   }
 
   public dispose(): void {
@@ -136,6 +156,56 @@ export class MetronomeEngine {
     if (this.audioCtx) {
       void this.audioCtx.close()
       this.audioCtx = null
+    }
+  }
+
+  public getPendulumSnapshot(): PendulumSnapshot {
+    if (
+      !this.isRunning ||
+      !this.audioCtx ||
+      this.mainBeatTimeline.length === 0
+    ) {
+      return {
+        position: 0,
+        centerImpact: 0,
+        accent: 'normal',
+        isRunning: false,
+      }
+    }
+
+    const now = this.audioCtx.currentTime
+    while (
+      this.mainBeatTimeline.length > 1 &&
+      this.mainBeatTimeline[1].time <= now
+    ) {
+      this.mainBeatTimeline.shift()
+    }
+
+    const current = this.mainBeatTimeline[0]
+    const next = this.mainBeatTimeline[1]
+
+    if (now < current.time) {
+      return {
+        position: 0,
+        centerImpact: 0,
+        accent: current.accent,
+        isRunning: true,
+      }
+    }
+
+    const endTime = next ? next.time : current.time + current.duration
+    const interval = Math.max(0.05, endTime - current.time)
+    const progress = Math.max(0, Math.min(1, (now - current.time) / interval))
+    const position = computePendulumPosition(progress, current.beatNumber)
+    const timeSinceBeat = now - current.time
+    const centerImpact =
+      current.accent === 'muted' ? 0 : Math.max(0, 1 - timeSinceBeat / 0.15)
+
+    return {
+      position,
+      centerImpact,
+      accent: current.accent,
+      isRunning: true,
     }
   }
 
@@ -178,6 +248,16 @@ export class MetronomeEngine {
     const accent = this.config.accents[beatIndex] ?? 'normal'
     const isMainBeat = subdivisionIndex === 0
     this.stepSequence += 1
+
+    if (isMainBeat) {
+      this.mainBeatTimeline.push({
+        beatNumber: this.mainBeatCounter,
+        time,
+        duration: 60 / clampBpm(this.config.bpm),
+        accent,
+      })
+      this.mainBeatCounter += 1
+    }
 
     this.visualQueue.push({
       beatIndex,

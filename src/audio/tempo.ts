@@ -112,3 +112,18 @@ export function calculateTapTempo(
     timestamps: activeTaps,
   }
 }
+
+/**
+ * Computes normalized horizontal pendulum position in [-1, 1] for a beat cycle.
+ * Crosses exact center (0) at progress = 0 and 1 (on each main beat click),
+ * alternating rightward (+1) on even beats and leftward (-1) on odd beats.
+ */
+export function computePendulumPosition(
+  progress: number,
+  mainBeatNumber: number,
+): number {
+  const clamped = Math.max(0, Math.min(1, progress))
+  const direction = mainBeatNumber % 2 === 0 ? 1 : -1
+  return direction * Math.sin(Math.PI * clamped)
+}
+

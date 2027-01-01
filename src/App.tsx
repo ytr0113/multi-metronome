@@ -1,6 +1,7 @@
 import { Play, Square, Volume2, VolumeX } from 'lucide-react'
 import { SOUND_PRESETS } from './audio/tempo'
 import { BeatVisualizer } from './components/BeatVisualizer'
+import { PendulumTrack } from './components/PendulumTrack'
 import { RhythmBar } from './components/RhythmBar'
 import { TempoDial } from './components/TempoDial'
 import { useMetronome } from './hooks/useMetronome'
@@ -26,6 +27,7 @@ export function App() {
     activeTick,
     tapTempo,
     tapCount,
+    getPendulumSnapshot,
   } = useMetronome()
 
   const isMuted = volume === 0
@@ -97,6 +99,11 @@ export function App() {
           activeTick={activeTick}
           isPlaying={isPlaying}
           onToggleAccent={toggleBeatAccent}
+        />
+
+        <PendulumTrack
+          isPlaying={isPlaying}
+          getPendulumSnapshot={getPendulumSnapshot}
         />
 
         <TempoDial
